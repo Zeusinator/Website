@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Access</title>
+<style>
+  :root{
+    --bg: #111110;
+    --surface: #181715;
+    --line: #2c2a26;
+    --orange: #ff5a1f;
+    --orange-dim: #7a3014;
+    --text: #f7f5f0;
+    --text-dim: #8a8782;
+    --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html, body{
+    height:100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+  }
+
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  #stage, #dashboard{ width:100%; max-width:380px; }
+
+  .mark{
+    font-size:13px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color: var(--text-dim);
+    margin-bottom:18px;
+  }
+
+  .rule{
+    width:48px;
+    height:4px;
+    background: var(--orange);
+    margin-bottom:28px;
+  }
+
+  h1{
+    font-size:34px;
+    font-weight:700;
+    letter-spacing:-0.02em;
+    line-height:1.05;
+    margin-bottom:8px;
+  }
+
+  .sub{
+    font-size:14px;
+    color: var(--text-dim);
+    margin-bottom:36px;
+  }
+
+  .field-group{ margin-bottom:16px; }
+
+  label{
+    display:block;
+    font-size:12px;
+    color: var(--text-dim);
+    margin-bottom:6px;
+  }
+
+  input[type="text"], input[type="password"]{
+    width:100%;
+    background: var(--surface);
+    border:1px solid var(--line);
+    border-radius:0;
+    color: var(--text);
+    font-family: var(--font);
+    font-size:15px;
+    padding:13px 14px;
+    outline:none;
+    transition: border-color 0.15s ease;
+  }
+
+  input[type="text"]:focus, input[type="password"]:focus{
+    border-color: var(--orange);
+  }
+
+  .row-between{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin:18px 0 28px;
+    font-size:13px;
+    color: var(--text-dim);
+  }
+
+  .remember{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    user-select:none;
+  }
+
+  .remember input{
+    appearance:none;
+    width:16px; height:16px;
+    border:1px solid var(--line);
+    border-radius:0;
+    background: var(--surface);
+    cursor:pointer;
+    position:relative;
+    flex-shrink:0;
+  }
+  .remember input:checked{ background: var(--orange); border-color: var(--orange); }
+  .remember input:checked::after{
+    content:'';
+    position:absolute;
+    left:5px; top:1px;
+    width:4px; height:9px;
+    border:solid var(--bg);
+    border-width:0 2px 2px 0;
+    transform:rotate(45deg);
+  }
+
+  button#enter{
+    width:100%;
+    background: var(--orange);
+    border:none;
+    border-radius:0;
+    color: #16110d;
+    font-family: var(--font);
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:0.02em;
+    padding:14px;
+    cursor:pointer;
+    transition: opacity 0.15s ease;
+  }
+  button#enter:hover{ opacity:0.88; }
+  button#enter:active{ opacity:0.74; }
+
+  .status-line{
+    margin-top:14px;
+    font-size:12px;
+    color: var(--text-dim);
+    min-height:14px;
+  }
+  .status-line.granted{ color: var(--orange); }
+
+  #dashboard{ display:none; max-width:680px; }
+
+  #dashboard .head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:30px;
+    gap:12px;
+  }
+
+  #dashboard h1{ font-size:28px; }
+
+  .logout-link{
+    font-size:12px;
+    color: var(--text-dim);
+    cursor:pointer;
+    border:none;
+    background:none;
+    font-family: var(--font);
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .logout-link:hover{ color: var(--text); }
+
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap:1px;
+    background: var(--line);
+    border:1px solid var(--line);
+  }
+
+  .tile{
+    background: var(--bg);
+    padding:22px 20px;
+    text-decoration:none;
+    color:inherit;
+    display:block;
+    transition: background 0.15s ease;
+  }
+  .tile:hover{ background: var(--surface); }
+
+  .tile .name{
+    font-size:15px;
+    font-weight:700;
+    margin-bottom:4px;
+  }
+  .tile .desc{
+    font-size:12px;
+    color: var(--text-dim);
+  }
+  .tile.placeholder{ opacity:0.45; }
+
+  /* hidden easter egg control */
+  #harvey{
+    position:fixed;
+    bottom:14px;
+    right:16px;
+    background:none;
+    border:none;
+    color: var(--bg);
+    font-size:10px;
+    font-family: var(--font);
+    cursor:pointer;
+    padding:6px;
+    letter-spacing:0.04em;
+    transition: color 0.2s ease;
+  }
+  #harvey:hover, #harvey:focus{ color: var(--line); }
+
+  .comic-mode, .comic-mode input, .comic-mode button{
+    font-family: "Comic Sans MS", "Comic Sans", cursive !important;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div class="mark">Personal node</div>
+  <div class="rule"></div>
+  <h1>Sign in</h1>
+  <div class="sub">Enter any details to continue</div>
+
+  <form id="login-form" autocomplete="off">
+    <div class="field-group">
+      <label for="user">Username</label>
+      <input type="text" id="user" placeholder="" />
+    </div>
+    <div class="field-group">
+      <label for="pass">Password</label>
+      <input type="password" id="pass" placeholder="" />
+    </div>
+
+    <div class="row-between">
+      <label class="remember">
+        <input type="checkbox" id="remember" />
+        Remember me
+      </label>
+    </div>
+
+    <button type="submit" id="enter">Enter</button>
+    <div class="status-line" id="status"></div>
+  </form>
+</div>
+
+<div id="dashboard">
+  <div class="head">
+    <div>
+      <div class="mark">Personal node</div>
+      <h1>Dashboard</h1>
+    </div>
+    <button class="logout-link" id="logout">Sign out</button>
+  </div>
+  <div class="grid" id="tile-grid"></div>
+</div>
+
+<button id="harvey">annoy harvey</button>
+
+<script>
+  function showStage(){
+    const alreadyIn = localStorage.getItem('console_session') === 'active';
+    if(alreadyIn){
+      enterDashboard();
+    } else {
+      document.getElementById('stage').style.display = 'block';
+    }
+  }
+
+  const form = document.getElementById('login-form');
+  const status = document.getElementById('status');
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    const remember = document.getElementById('remember').checked;
+    status.textContent = 'Checking...';
+    status.classList.remove('granted');
+
+    setTimeout(() => {
+      status.textContent = 'Welcome.';
+      status.classList.add('granted');
+      if(remember){
+        localStorage.setItem('console_session', 'active');
+      }
+      setTimeout(enterDashboard, 350);
+    }, 500);
+  });
+
+  function enterDashboard(){
+    document.getElementById('stage').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+  }
+
+  document.getElementById('logout').addEventListener('click', function(){
+    localStorage.removeItem('console_session');
+    location.reload();
+  });
+
+  const tiles = [
+    { name: 'Media server', desc: 'Jellyfin library', href: '#' },
+    { name: 'Server console', desc: 'ZimaOS dashboard', href: '#' },
+    { name: 'Remote control', desc: 'Pi power panel', href: '#' },
+    { name: 'Files', desc: 'Nextcloud storage', href: '#' },
+  ];
+  const grid = document.getElementById('tile-grid');
+  tiles.forEach((t) => {
+    const a = document.createElement('a');
+    a.className = 'tile placeholder';
+    a.href = t.href;
+    a.innerHTML = `<div class="name">${t.name}</div><div class="desc">${t.desc}</div>`;
+    grid.appendChild(a);
+  });
+
+  // easter egg: comic sans toggle
+  document.getElementById('harvey').addEventListener('click', function(){
+    document.body.classList.toggle('comic-mode');
+  });
+
+  showStage();
+</script>
+
+</body>
+</html>
